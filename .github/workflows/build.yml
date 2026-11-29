@@ -41,7 +41,7 @@ jobs:
           sha256sum Xp-Search.apk > SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: Xp-Search-0.4
+          name: Xp-Search-0.5
           path: |
             Xp-Search.apk
             SHA256SUMS.txt
@@ -49,5 +49,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release view v0.4 >/dev/null 2>&1 || gh release create v0.4 --target "$GITHUB_SHA" --title "Xp Search 0.4" --notes "Экспериментальная сборка Android TV. Не тестировалась на физическом TCL." --prerelease
-          gh release upload v0.4 Xp-Search.apk SHA256SUMS.txt --clobber
+          gh release view v0.5 >/dev/null 2>&1 || gh release create v0.5 --target "$GITHUB_SHA" --title "Xp Search 0.5" --notes "Экспериментальная сборка Android TV. Не тестировалась на физическом TCL." --prerelease
+          gh release upload v0.5 Xp-Search.apk SHA256SUMS.txt --clobber
