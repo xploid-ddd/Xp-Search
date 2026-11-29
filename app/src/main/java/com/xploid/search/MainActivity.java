@@ -141,22 +141,12 @@ public class MainActivity extends Activity {
   void voiceSettings(){String[] names={"Русский","English","Deutsch","Français","Español","Italiano"},codes={"ru-RU","en-US","de-DE","fr-FR","es-ES","it-IT"};int n=Arrays.asList(codes).indexOf(pref("voiceLanguage"));new AlertDialog.Builder(this).setTitle("Язык распознавания речи").setSingleChoiceItems(names,n<0?0:n,(d,i)->{getSharedPreferences("sources",MODE_PRIVATE).edit().putString("voiceLanguage",codes[i]).apply();d.dismiss();}).setNegativeButton("Закрыть",null).show();}
 
   void tvAutostartSettings(){
-    android.content.SharedPreferences p=TvAutostart.prefs(this);
+    android.content.SharedPreferences p=getSharedPreferences("tv_autostart",MODE_PRIVATE);
     LinearLayout l=new LinearLayout(this);l.setOrientation(1);l.setPadding(dp(18),0,dp(18),0);
-    Switch boot=new Switch(this);boot.setText("Запуск Кинопоиска после перезагрузки");boot.setChecked(p.getBoolean("boot",false));l.addView(boot);
-    Switch wake=new Switch(this);wake.setText("Запуск при включении с пульта");wake.setChecked(p.getBoolean("wake",false));l.addView(wake);
-    Switch resume=new Switch(this);resume.setText("Восстановить последний телеканал");resume.setChecked(p.getBoolean("resume",true));l.addView(resume);
-    l.addView(subtle("Если Кинопоиск уже открыт, сохраняется его экран. При новом запуске служба ищет кнопку последнего канала или запомненный доступный телеканал. Если нужные элементы скрыты, ничего не нажимает.",14));
-    EditText channel=new EditText(this);channel.setSingleLine(true);channel.setHint("Запасной канал (точное название)");channel.setText(p.getString("channel",""));l.addView(channel);
-    l.addView(subtle("Для автозапуска включи службу Xp поиск · Автозапуск ТВ в специальных возможностях. Служба обрабатывает только интерфейс Кинопоиска; данные остаются на телевизоре.",14));
-    l.addView(button("Специальные возможности",()->{try{startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));}catch(Exception e){toast("Открой специальные возможности в настройках ТВ");}}));
-    l.addView(button("Открыть Кинопоиск",()->{if(!TvAutostart.launch(this))toast("Кинопоиск не установлен");}));
-    ScrollView scroll=new ScrollView(this);scroll.addView(l);
-    new AlertDialog.Builder(this).setTitle("Автозапуск телевидения").setView(scroll).setNegativeButton("Отмена",null).setPositiveButton("Сохранить",(d,w)->{
-      android.content.SharedPreferences.Editor e=p.edit().putBoolean("boot",boot.isChecked()).putBoolean("wake",wake.isChecked()).putBoolean("resume",resume.isChecked()).putString("channel",channel.getText().toString().trim());
-      if(!p.getBoolean("boot",false)&&boot.isChecked())e.putInt("bootSeen",TvAutostart.bootCount(this));
-      e.apply();toast("Настройки автозапуска сохранены");
-    }).show();
+    Switch boot=new Switch(this);boot.setText("Запуск Кинопоиска после перезагрузки (экспериментально)");boot.setChecked(p.getBoolean("boot",false));l.addView(boot);
+    l.addView(subtle("Запуск возможен только если прошивка телевизора разрешает открывать приложения из фона. При пробуждении с пульта и выборе последнего телеканала управление остается у Кинопоиска. Доступ к экрану других приложений не запрашивается.",14));
+    l.addView(button("Открыть Кинопоиск",()->{if(!TvBootReceiver.open(this))toast("Не удалось открыть Кинопоиск");}));
+    new AlertDialog.Builder(this).setTitle("Автозапуск телевидения").setView(l).setNegativeButton("Отмена",null).setPositiveButton("Сохранить",(d,w)->{p.edit().putBoolean("boot",boot.isChecked()).apply();toast("Настройки сохранены");}).show();
   }
   void settings(){ScrollView scroll=new ScrollView(this);LinearLayout l=new LinearLayout(this);l.setOrientation(1);l.setPadding(dp(18),0,dp(18),0);scroll.addView(l);l.addView(button("Выбрать приложения и источники",()->sourceSettings()));Switch smartSwitch=new Switch(this);smartSwitch.setText("Расширенный многоязычный поиск");smartSwitch.setChecked(smart());smartSwitch.setOnCheckedChangeListener((v,checked)->getSharedPreferences("sources",MODE_PRIVATE).edit().putBoolean("smartSearch",checked).apply());l.addView(smartSwitch);l.addView(button("Настроить искусственный интеллект",()->aiSettings()));l.addView(button("Проверить поиск в приложениях",()->appSearch(input.getText().toString().trim())));l.addView(button("Язык голосового ввода",()->voiceSettings()));l.addView(button("Автозапуск телевидения",()->tvAutostartSettings()));l.addView(label("Дополнительные источники",18));EditText ep=field(l,"Torznab URL вашего сервера","endpoint",false),key=field(l,"Torznab API key","key",true),tk=field(l,"TMDB API key (необязательно)","tmdb",true),yt=field(l,"YouTube Data API key (необязательно)","youtubeKey",true);l.addView(subtle("Ключи хранятся локально. Каталоги и обложки из доступных источников.",13));l.addView(button("Назначить основным поиском",()->assistantSettings()));new AlertDialog.Builder(this).setTitle("Настройки").setView(scroll).setNegativeButton("Закрыть",null).setPositiveButton("Сохранить",(d,w)->{String u=ep.getText().toString().trim();if(!u.isEmpty()&&!u.startsWith("https://")){toast("Нужен HTTPS URL");return;}getSharedPreferences("sources",MODE_PRIVATE).edit().putString("endpoint",u).putString("key",key.getText().toString().trim()).putString("tmdb",tk.getText().toString().trim()).putString("youtubeKey",yt.getText().toString().trim()).apply();}).show();}
   // Only documented public Android search intents, never access private catalogs.

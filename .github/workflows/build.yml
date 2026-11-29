@@ -38,10 +38,12 @@ jobs:
         run: |
           cp app/build/outputs/apk/debug/app-debug.apk Xp-Search.apk
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose Xp-Search.apk
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump xmltree Xp-Search.apk AndroidManifest.xml > manifest-check.txt
+          if grep -E 'BIND_ACCESSIBILITY_SERVICE|android.accessibilityservice.AccessibilityService' manifest-check.txt; then exit 1; fi
           sha256sum Xp-Search.apk > SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: Xp-Search-0.8
+          name: Xp-Search-0.9
           path: |
             Xp-Search.apk
             SHA256SUMS.txt
@@ -49,5 +51,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release view v0.8 >/dev/null 2>&1 || gh release create v0.8 --target "$GITHUB_SHA" --title "Xp поиск 0.8" --notes "Экспериментальная сборка Android TV: автозапуск Кинопоиска, восстановление канала при доступных элементах интерфейса. Не тестировалась на физическом TCL." --prerelease
-          gh release upload v0.8 Xp-Search.apk SHA256SUMS.txt --clobber
+          gh release view v0.9 >/dev/null 2>&1 || gh release create v0.9 --target "$GITHUB_SHA" --title "Xp поиск 0.9" --notes "Android TV: удалена служба специальных возможностей, обычный запуск Кинопоиска и экспериментальный запуск после перезагрузки. Восстановление канала не реализовано. Не тестировалась на физическом TCL." --prerelease
+          gh release upload v0.9 Xp-Search.apk SHA256SUMS.txt --clobber
